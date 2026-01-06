@@ -1,0 +1,100 @@
+mport os
+import time
+import stripe
+import logging
+from datetime import datetime
+from dotenv import load_dotenv
+
+# Load security keys
+load_dotenv()
+stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+
+# Set up California Compliance Logging (SB 53)
+logging.basicConfig(
+    filename='sentinel_audit.log',
+    level=logging.INFO,
+    format='%(asctime)s - %(levelname)s - %(message)s'
+)
+
+class SentinelLogic:
+    def __init__(self):
+        self.name = os.getenv("BUSINESS_NAME", "Sentinel Logic LLC")
+        self.is_running = True
+        print(f"🚀 {self.name} Autonomous Engine Started.")
+
+    def guardian_health_monitor(self):
+        """Checks connection to the financial grid."""
+        try:
+            stripe.Balance.retrieve()
+            return True
+        except Exception as e:
+            logging.error(f"System Health Check Failed: {e}")
+            return False
+
+    def ai_trend_scout(self):
+        """
+        The 'Brain' - in a full deployment, this would ping 
+        real-time APIs to find high-margin products.
+        """
+        # Example of a high-converting 2026 digital product
+        return {
+            "name": "Bio-Metric Productivity Dashboard",
+            "price_cents": 4900,
+            "description": "AI-generated personalized focus tool.",
+            "category": "Software"
+        }
+
+    def deploy_to_market(self, product):
+        """Creates the product and the live Agentic payment link."""
+        try:
+            # Create the Product with CA Compliance Metadata
+            stripe_product = stripe.Product.create(
+                name=product['name'],
+                description=product['description'],
+                metadata={
+                    "agentic_access": "enabled",
+                    "ca_compliance": "SB-53-ADMT"
+                }
+            )
+
+            # Create the Price with Automated Tax
+            price = stripe.Price.create(
+                product=stripe_product.id,
+                unit_amount=product['price_cents'],
+                currency='usd',
+                tax_behavior="automated"
+            )
+
+            # Generate the Live Payment Link
+            payment_link = stripe.PaymentLink.create(
+                line_items=[{"price": price.id, "quantity": 1}],
+            )
+
+            logging.info(f"Deployed {product['name']} - URL: {payment_link.url}")
+            print(f"💰 LIVE REVENUE LINK: {payment_link.url}")
+            return payment_link.url
+
+        except Exception as e:
+            logging.error(f"Deployment Error: {e}")
+            return None
+
+    def main_loop(self):
+        """The 24/7 autonomous cycle."""
+        while self.is_running:
+            if self.guardian_health_monitor():
+                # Step 1: Find product
+                product = self.ai_trend_scout()
+                
+                # Step 2: Push to market
+                self.deploy_to_market(product)
+                
+                # Step 3: Wait 6 hours before next trend refresh
+                print("💤 Guardian AI sleeping... Monitoring revenue in background.")
+                time.sleep(21600) 
+            else:
+                print("⚠️ Connection lost. Retrying in 60 seconds...")
+                time.sleep(60)
+
+if __name__ == "__main__":
+    sentinel = SentinelLogic()
+    sentinel.main_loop()
